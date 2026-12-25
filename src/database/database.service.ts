@@ -1,3 +1,4 @@
+import { Config } from "@/config/configuration.js";
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
@@ -8,10 +9,10 @@ import { PrismaClient } from "@prisma/generated/client.js";
 export class DatabaseService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
   private logger = new Logger(DatabaseService.name);
 
-  constructor(config: ConfigService) {
+  constructor(config: ConfigService<Config, true>) {
     const adapter = new PrismaPg({
-      connectionString: config.getOrThrow("DATABASE_URL"),
-      connectionTimeoutMillis: 10_000,
+      connectionString: config.getOrThrow("database.url", { infer: true }),
+      connectionTimeoutMillis: config.getOrThrow("database.timeout", { infer: true }),
     });
 
     super({ adapter });

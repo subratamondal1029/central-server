@@ -3,7 +3,17 @@ import { ConfigModule } from "@nestjs/config";
 import { DatabaseModule } from "./database/database.module.js";
 import { StorageModule } from "./storage/storage.module.js";
 
+import configuration from "./config/configuration.js";
+
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true }), DatabaseModule, StorageModule],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      load: [configuration],
+      skipProcessEnv: true,
+    }),
+    DatabaseModule,
+    StorageModule,
+  ],
 })
 export class AppModule {}
