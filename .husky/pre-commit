@@ -1,2 +1,11 @@
+# Check if the current branch is main
+branch=$(git branch --show-current)
+
+if [ "$branch" = "main" ]; then
+  echo "❌ Direct commits to main are not allowed."
+  exit 1
+fi
+
 # pnpm test # test files not created
+
 pnpm exec lint-staged
