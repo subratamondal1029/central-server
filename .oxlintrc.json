@@ -1,14 +1,31 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript"],
-  "categories": { "correctness": "error" },
-  "ignorePatterns": ["dist/**", "node_modules/**"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error"
+  },
+  "options": {
+    "typeAware": true,
+    "denyWarnings": true
+  },
+  "ignorePatterns": [
+    "dist/**",
+    "build/**",
+    "node_modules/**",
+    "coverage/**",
+    "*.tsbuildinfo",
+    "*.log",
+    ".temp/**",
+    ".tmp/**",
+    ".husky/**",
+    ".vscode/**",
+    "pnpm-lock.yaml"
+  ],
   "rules": {
-    "no-unused-vars": [
-      "warn",
-      { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }
-    ],
+    "no-unused-vars": ["warn", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }],
     "typescript/no-explicit-any": "error",
+    "typescript/no-extraneous-class": ["error", { "allowWithDecorator": true }],
     "typescript/no-floating-promises": "error"
   },
   "env": {
