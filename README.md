@@ -10,6 +10,10 @@ A central backend powering multiple client-side applications with shared REST AP
 - **Validation:** Zod
 - **Package Manager:** pnpm
 
+## DB ER Diagram
+
+![ER Diagram](./.github/assets/DB_ER.png)
+
 ## Setup
 
 ### 1. Install dependencies
