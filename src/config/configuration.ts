@@ -1,0 +1,28 @@
+import { envSchema } from "./env.schema.js";
+
+const configuration = () => {
+  const env = envSchema.parse(process.env);
+
+  return {
+    app: {
+      port: env.PORT,
+      environment: env.NODE_ENV,
+    },
+
+    database: {
+      url: env.DATABASE_URL,
+      timeout: env.DATABASE_TIMEOUT,
+    },
+
+    storage: {
+      endpoint: env.STORAGE_ENDPOINT_URL,
+      region: env.STORAGE_REGION,
+      accessKey: env.STORAGE_ACCESS_KEY,
+      secretKey: env.STORAGE_SECRET_KEY,
+      bucket: env.STORAGE_BUCKET,
+    },
+  };
+};
+
+export default configuration;
+export type Config = ReturnType<typeof configuration>;

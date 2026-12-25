@@ -7,6 +7,8 @@ import { Readable } from "node:stream";
 import { createReadStream } from "node:fs";
 import { Upload } from "@aws-sdk/lib-storage";
 
+import { Config } from "@/config/configuration.js";
+
 /*
 Database schema
 - key (use folder/id)
@@ -22,20 +24,22 @@ export class StorageService implements OnModuleDestroy {
   private readonly client: S3Client;
   private readonly bucket: string;
 
-  constructor(config: ConfigService) {
+  constructor(config: ConfigService<Config, true>) {
+    const storageConfig = config.getOrThrow("storage", { infer: true });
+
     this.client = new S3Client({
-      endpoint: config.getOrThrow<string>("STORAGE_ENDPOINT_URL"),
-      region: config.getOrThrow<string>("STORAGE_REGION"),
+      endpoint: storageConfig.endpoint,
+      region: storageConfig.region,
 
       credentials: {
-        accessKeyId: config.getOrThrow<string>("STORAGE_ACCESS_KEY"),
-        secretAccessKey: config.getOrThrow<string>("STORAGE_SECRET_KEY"),
+        accessKeyId: storageConfig.accessKey,
+        secretAccessKey: storageConfig.secretKey,
       },
 
       forcePathStyle: true,
     });
 
-    this.bucket = config.getOrThrow<string>("STORAGE_BUCKET");
+    this.bucket = storageConfig.bucket;
   }
 
   async uploadFromPath(key: string, path: string, contentType: string): Promise<void> {
