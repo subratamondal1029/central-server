@@ -12,6 +12,10 @@
     "sourceMap": true,
     "outDir": "./dist",
     "rootDir": ".",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@prisma/generated/*": ["./src/generated/prisma/*"]
+    },
     "incremental": true,
     "skipLibCheck": true,
     "strict": true,
