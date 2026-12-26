@@ -1,8 +1,9 @@
-import { Body, Controller, Get, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Post, Res, UseGuards } from "@nestjs/common";
 import { AuthService } from "./auth.service.js";
 import { AuthGuard } from "./auth.guard.js";
 import { CurrentAdmin } from "./current-admin.decorator.js";
 import type { Admins } from "@/generated/prisma/client.js";
+import type { Response } from "express";
 
 @Controller("auth")
 export class AuthController {
@@ -24,9 +25,12 @@ export class AuthController {
   }
 
   @Post("/login")
-  async login(@Body("code") code: string) {
-    return await this.authService.login(code);
-    // add token in header
+  async login(@Res({ passthrough: true }) res: Response, @Body("code") code: string) {
+    const { token } = await this.authService.login(code);
+
+    res.setHeader("x-auth-token", token);
+
+    return { token };
   }
 
   @UseGuards(AuthGuard)
