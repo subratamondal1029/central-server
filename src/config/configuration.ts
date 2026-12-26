@@ -5,6 +5,7 @@ const configuration = () => {
 
   return {
     app: {
+      name: "Central Server",
       port: env.PORT,
       environment: env.NODE_ENV,
     },
