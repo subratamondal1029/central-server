@@ -6,6 +6,11 @@ const envNumber = (defaultValue?: number) => {
   return defaultValue === undefined ? schema : schema.default(defaultValue);
 };
 
+type ExpiresInUnit = "ms" | "s" | "m" | "h" | "d" | "w" | "y";
+type ExpiresInString = `${number}${ExpiresInUnit}`;
+
+const isExpiresIn = (val: string): val is ExpiresInString => /^\d+(ms|s|m|h|d|w|y)$/.test(val);
+
 export const envSchema = z.object({
   PORT: envNumber(3000),
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
@@ -21,6 +26,11 @@ export const envSchema = z.object({
   STORAGE_ACCESS_KEY: z.string(),
   STORAGE_SECRET_KEY: z.string(),
   STORAGE_BUCKET: z.string(),
+
+  JWT_SECRET: z.string().min(1),
+  JWT_EXPIRES_IN: z.string().default("15m").refine(isExpiresIn, {
+    message: "JWT_EXPIRES_IN must be a valid duration like 15m, 1h, or 7d",
+  }),
 });
 
 export type Env = z.infer<typeof envSchema>;

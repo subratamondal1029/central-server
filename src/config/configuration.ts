@@ -22,6 +22,11 @@ const configuration = () => {
       secretKey: env.STORAGE_SECRET_KEY,
       bucket: env.STORAGE_BUCKET,
     },
+
+    jwt: {
+      secret: env.JWT_SECRET,
+      expiresIn: env.JWT_EXPIRES_IN,
+    },
   };
 };
 
