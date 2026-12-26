@@ -35,6 +35,10 @@ model Admins {
   photo         String?
   linkedin      String
 
+  authEnable   Boolean   @default(false)
+  authSecret   String?
+  authEnableAt DateTime?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
