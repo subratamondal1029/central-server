@@ -6,7 +6,7 @@ import { ConfigService } from "@nestjs/config";
 import { generateSecret, verify, generateURI } from "otplib";
 import QRCode from "qrcode";
 
-import { Admins } from "@prisma/generated/client.js";
+import type { Admins } from "@prisma/generated/client.js";
 import { JwtService } from "@nestjs/jwt";
 
 type JwtPayload = {
