@@ -53,6 +53,11 @@ export class HttpExceptionFilter implements ExceptionFilter {
       }
 
       stack = exception.stack;
+    } else if (exception instanceof ErrorResponse) {
+      statusCode = exception.statusCode;
+      message = exception.message;
+      error = exception.error;
+      stack = exception.getStack();
     } else if (exception instanceof Error) {
       message = exception.message;
       error = exception.name;
