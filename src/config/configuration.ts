@@ -5,6 +5,7 @@ const configuration = () => {
 
   return {
     app: {
+      name: "Central Server",
       port: env.PORT,
       environment: env.NODE_ENV,
     },
@@ -20,6 +21,11 @@ const configuration = () => {
       accessKey: env.STORAGE_ACCESS_KEY,
       secretKey: env.STORAGE_SECRET_KEY,
       bucket: env.STORAGE_BUCKET,
+    },
+
+    jwt: {
+      secret: env.JWT_SECRET,
+      expiresIn: env.JWT_EXPIRES_IN,
     },
   };
 };
