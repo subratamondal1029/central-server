@@ -42,6 +42,12 @@ When asked to create a new module:
 3. Inject the generated service into the controller as `private readonly`.
 4. Ignore any `unused` lint errors reported immediately after scaffolding an empty module.
 
+When ask to inject a dependency:
+
+1. check and `imports` require modules.
+2. inject the `@Injectable`.
+3. ignore `unused` lint errors reported for that injection.
+
 ## Verification
 
 - Always run `pnpm run lint` and `pnpm run format:check` after writing or modifying code.
