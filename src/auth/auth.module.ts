@@ -9,6 +9,6 @@ import { JwtModule } from "@nestjs/jwt";
   imports: [DatabaseModule, JwtModule],
   providers: [AuthService, AuthGuard],
   controllers: [AuthController],
-  exports: [AuthGuard],
+  exports: [AuthGuard, AuthService],
 })
 export class AuthModule {}
