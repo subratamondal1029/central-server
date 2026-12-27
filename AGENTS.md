@@ -31,6 +31,7 @@ A REST API backend built with NestJS that serves as the central interface for my
 - **Database:** **Never** run database migrations.
 - **Dependencies:** **Ask first** before adding any new third-party dependencies. Use `pnpm add` without manually specifying versions.
 - **Execution:** **Do not** run commands in the background.
+- **Plan:** **No Need** to plan for direct actions (eg. create a module, create these files). **Always** ask plan confirmation for code changes.
 
 ## Module Scaffolding
 
