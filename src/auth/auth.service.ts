@@ -9,13 +9,20 @@ import QRCode from "qrcode";
 import { Admins } from "@prisma/generated/client.js";
 import { JwtService } from "@nestjs/jwt";
 
+type JwtPayload = {
+  sub: boolean;
+};
+
 @Injectable()
 export class AuthService {
+  private jwtConfig: Config["jwt"];
   constructor(
     private readonly config: ConfigService<Config, true>,
     private readonly jwtService: JwtService,
     private readonly databaseService: DatabaseService
-  ) {}
+  ) {
+    this.jwtConfig = this.config.getOrThrow("jwt", { infer: true });
+  }
 
   private async findAdmin(): Promise<Admins> {
     const admin = await this.databaseService.admins.findUnique({
@@ -143,11 +150,17 @@ export class AuthService {
 
   async verifyToken(token: string): Promise<Admins | null> {
     try {
-      const decoded = this.jwtService.verify(token);
+      const decoded = (await this.jwtService.verifyAsync(token, {
+        secret: this.jwtConfig.secret,
+      })) as JwtPayload | null;
+
+      if (!decoded || !decoded.sub) {
+        return null;
+      }
 
       return await this.databaseService.admins.findUnique({
         where: {
-          id: decoded.id,
+          id: decoded.sub,
         },
       });
     } catch {
@@ -170,7 +183,7 @@ export class AuthService {
       throw new HttpException("Invalid code", HttpStatus.UNAUTHORIZED);
     }
 
-    const token = this.jwtService.sign({ id: admin.id });
+    const token = this.jwtService.sign({ sub: admin.id }, this.jwtConfig);
 
     return { token };
   }
