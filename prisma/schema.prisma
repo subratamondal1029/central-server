@@ -77,12 +77,12 @@ model Projects {
 
 model File {
   id            String  @id @default(uuid())
-  name          String
+  name          String  @default("unknown")
   key           String
-  contentType   String
+  contentType   String  @default("application/octet-stream")
   contentLength Int     @default(0)
   isPublic      Boolean @default(true)
-  read          Boolean @default(false)
+  ready         Boolean @default(false)
   deleted       Boolean @default(false)
 
   createdAt DateTime @default(now())
