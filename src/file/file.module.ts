@@ -1,0 +1,13 @@
+import { Module } from "@nestjs/common";
+import { DatabaseModule } from "../database/database.module.js";
+import { FileController } from "./file.controller.js";
+import { FileService } from "./file.service.js";
+import { AuthModule } from "@/auth/auth.module.js";
+import { StorageModule } from "@/storage/storage.module.js";
+
+@Module({
+  imports: [AuthModule, DatabaseModule, StorageModule],
+  controllers: [FileController],
+  providers: [FileService],
+})
+export class FileModule {}

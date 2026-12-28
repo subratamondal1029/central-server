@@ -31,6 +31,9 @@ export const envSchema = z.object({
   JWT_EXPIRES_IN: z.string().default("15m").refine(isExpiresIn, {
     message: "JWT_EXPIRES_IN must be a valid duration like 15m, 1h, or 7d",
   }),
+
+  MAX_FILE_UPLOAD: envNumber(1),
+  MAX_FILE_SIZE: envNumber(100 * 1024 * 1024),
 });
 
 export type Env = z.infer<typeof envSchema>;
