@@ -15,10 +15,13 @@ import { Request } from "express";
 import { PrismaClientKnownRequestError } from "@/generated/prisma/internal/prismaNamespace.js";
 import { IdDto, KeyDto } from "./dto/common.dto.js";
 import { Readable } from "node:stream";
+import { ConfigService } from "@nestjs/config";
+import { Config } from "@/config/configuration.js";
 
 @Injectable()
 export class FileService {
   constructor(
+    private readonly config: ConfigService<Config, true>,
     private readonly database: DatabaseService,
     private readonly storage: StorageService
   ) {}
@@ -26,7 +29,11 @@ export class FileService {
   async upload(req: Request): Promise<{ key: string }> {
     if (!req.is("multipart/form-data")) throw new BadRequestException("Expected multipart");
 
-    const bb = busboy({ headers: req.headers, limits: { files: 1, fileSize: 50 * 1024 * 1024 } });
+    const fileUploadConfig = this.config.getOrThrow("fileUpload", { infer: true });
+    const bb = busboy({
+      headers: req.headers,
+      limits: { files: fileUploadConfig.maxFileCount, fileSize: fileUploadConfig.maxFileSize },
+    });
     const key = `raw/${randomUUID()}`;
     let upload: Promise<unknown> | undefined;
 
