@@ -1,0 +1,70 @@
+import {
+  Controller,
+  Delete,
+  Get,
+  Headers,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Req,
+  Res,
+  StreamableFile,
+  UseGuards,
+} from "@nestjs/common";
+
+import { AuthGuard } from "@/auth/auth.guard.js";
+import { OptionalAuth } from "@/auth/optional-auth.decorator.js";
+import { FileService } from "./file.service.js";
+import type { Request, Response } from "express";
+import { CurrentAdmin } from "@/auth/current-admin.decorator.js";
+import type { Admins } from "@/generated/prisma/client.js";
+import { ZodParam } from "@/common/validation/index.js";
+import { type IdDto, idSchema } from "./dto/common.dto.js";
+
+@Controller("file")
+export class FileController {
+  constructor(private readonly fileService: FileService) {}
+
+  @Post()
+  @UseGuards(AuthGuard)
+  @HttpCode(HttpStatus.ACCEPTED)
+  uploadFile(@Req() req: Request) {
+    return this.fileService.upload(req);
+  }
+
+  @Get(":id")
+  @UseGuards(AuthGuard)
+  @OptionalAuth()
+  async getFile(
+    @Res({ passthrough: true }) res: Response,
+    @ZodParam(idSchema) id: IdDto,
+    @Headers("if-none-match") ifNoneMatch?: string,
+    @CurrentAdmin() admin?: Admins
+  ): Promise<StreamableFile | Response> {
+    const result = await this.fileService.get(id, ifNoneMatch, !!admin);
+
+    // set header
+    res.setHeader(
+      "Cache-Control",
+      result.public ? "public, max-age=3600, immutable" : "private, no-cache"
+    );
+
+    res.setHeader("ETag", result.eTag);
+
+    if (result.isCached) {
+      return res.status(HttpStatus.NOT_MODIFIED).end();
+    }
+
+    return new StreamableFile(result.body, {
+      type: result.contentType || "application/octet-stream",
+      ...(result.contentLength != null ? { length: result.contentLength } : {}),
+    });
+  }
+
+  @Delete(":id")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @UseGuards(AuthGuard)
+  async deleteFile(@ZodParam(idSchema) id: IdDto): Promise<void> {
+    await this.fileService.delete(id);
+  }
+}

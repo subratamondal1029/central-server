@@ -1,0 +1,134 @@
+import {
+  BadRequestException,
+  ForbiddenException,
+  GoneException,
+  Injectable,
+  NotFoundException,
+  PayloadTooLargeException,
+} from "@nestjs/common";
+import { DatabaseService } from "../database/database.service.js";
+import busboy from "busboy";
+import { randomUUID } from "node:crypto";
+import { StorageService } from "@/storage/storage.service.js";
+import { pipeline } from "node:stream/promises";
+import { Request } from "express";
+import { PrismaClientKnownRequestError } from "@/generated/prisma/internal/prismaNamespace.js";
+import { IdDto, KeyDto } from "./dto/common.dto.js";
+import { Readable } from "node:stream";
+
+@Injectable()
+export class FileService {
+  constructor(
+    private readonly database: DatabaseService,
+    private readonly storage: StorageService
+  ) {}
+
+  async upload(req: Request): Promise<{ key: string }> {
+    if (!req.is("multipart/form-data")) throw new BadRequestException("Expected multipart");
+
+    const bb = busboy({ headers: req.headers, limits: { files: 1, fileSize: 50 * 1024 * 1024 } });
+    const key = `raw/${randomUUID()}`;
+    let upload: Promise<unknown> | undefined;
+
+    await this.database.file.create({
+      data: {
+        key,
+      },
+      select: {
+        id: true,
+      },
+    });
+
+    bb.on("file", (_field, file, info) => {
+      upload = this.storage
+        .uploadStream(key, file, info.mimeType)
+        .then(async () => {
+          if (!file.truncated) return; // file upload not skipped after limit hit
+          await this.storage.delete(key);
+          await this.delete(key);
+          throw new PayloadTooLargeException();
+        })
+        .then(
+          () => null,
+          (err: unknown) => {
+            file.resume(); // drain, or the request hangs
+            return err;
+          }
+        );
+    });
+
+    try {
+      await pipeline(req, bb);
+    } catch {
+      await upload;
+      throw new BadRequestException("Upload interrupted or malformed");
+    }
+
+    if (!upload) throw new BadRequestException("No file");
+
+    const error = await upload;
+    if (error) throw error;
+
+    // add file processing job
+    return { key };
+  }
+
+  async get(
+    id: IdDto,
+    eTag?: string,
+    isAdmin: boolean = false
+  ): Promise<
+    { public: boolean; eTag: string } & (
+      | { isCached: true }
+      | { isCached: false; body: Readable; contentType?: string; contentLength?: number }
+    )
+  > {
+    const file = await this.database.file.findUnique({
+      where: { id },
+      select: { id: true, key: true, ready: true, deleted: true, isPublic: true },
+    });
+
+    if (!file || !file.ready) throw new NotFoundException("File not found");
+
+    if (file.deleted) throw new GoneException("File no longer exists");
+
+    if (!file.isPublic && !isAdmin) {
+      throw new ForbiddenException("Access denied");
+    }
+
+    const isCached = eTag === file.id;
+
+    if (!isCached) {
+      const fileRes = await this.storage.getStream(file.key);
+      return {
+        public: file.isPublic,
+        eTag: file.id,
+        isCached,
+        body: fileRes.stream,
+        contentType: fileRes.contentType,
+        contentLength: fileRes.contentLength,
+      };
+    } else {
+      return {
+        public: file.isPublic,
+        eTag: file.id,
+        isCached,
+      };
+    }
+  }
+
+  async delete(key: KeyDto): Promise<void> {
+    try {
+      await this.storage.delete(key);
+      await this.database.file.update({
+        where: { key },
+        data: { deleted: true },
+      });
+      // add file cleanup job
+    } catch (error) {
+      if (error instanceof PrismaClientKnownRequestError && error.code === "P2025") {
+        throw new NotFoundException("File not found", { cause: error });
+      } else throw error;
+    }
+  }
+}
