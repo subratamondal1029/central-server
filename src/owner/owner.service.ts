@@ -10,7 +10,7 @@ export class OwnerService {
   constructor(private readonly database: DatabaseService) {}
 
   async create(dto: CreateOwnerDto) {
-    const existing = await this.database.owners.findUnique({
+    const existing = await this.database.owner.findUnique({
       where: {
         email: dto.email,
       },
@@ -23,7 +23,7 @@ export class OwnerService {
       throw new ConflictException("Owner with this email already exists");
     }
 
-    return await this.database.owners.create({
+    return await this.database.owner.create({
       data: dto,
       select: {
         id: true,
@@ -32,7 +32,7 @@ export class OwnerService {
   }
 
   async getOne(id: IdDto) {
-    return await this.database.owners.findUnique({
+    return await this.database.owner.findUnique({
       where: {
         id: id,
       },
@@ -44,7 +44,7 @@ export class OwnerService {
   }
 
   async getAll() {
-    return await this.database.owners.findMany({
+    return await this.database.owner.findMany({
       omit: {
         createdAt: true,
         updatedAt: true,
@@ -54,7 +54,7 @@ export class OwnerService {
 
   async update(id: IdDto, dto: UpdateOwnerDto) {
     try {
-      return await this.database.owners.update({
+      return await this.database.owner.update({
         where: {
           id: id,
         },
@@ -72,7 +72,7 @@ export class OwnerService {
 
   async delete(id: IdDto) {
     try {
-      await this.database.owners.delete({
+      await this.database.owner.delete({
         where: {
           id: id,
         },

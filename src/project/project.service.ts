@@ -52,7 +52,7 @@ export class ProjectService {
   }
 
   async create(dto: CreateProjectDto) {
-    const result = await this.database.projects.create({
+    const result = await this.database.project.create({
       data: dto,
     });
 
@@ -60,7 +60,7 @@ export class ProjectService {
   }
 
   async getOne(id: IdDto) {
-    const result = await this.database.projects.findUnique({
+    const result = await this.database.project.findUnique({
       where: {
         id,
       },
@@ -87,7 +87,7 @@ export class ProjectService {
   }
 
   async getAll(dto: GetProjectDto) {
-    return await this.database.projects.findMany({
+    return await this.database.project.findMany({
       where: {
         ...dto,
         tags: {
@@ -111,7 +111,7 @@ export class ProjectService {
   }
 
   async update(id: IdDto, dto: UpdateProjectDto) {
-    const result = await this.database.projects.update({
+    const result = await this.database.project.update({
       where: {
         id,
       },
@@ -122,7 +122,7 @@ export class ProjectService {
   }
 
   async delete(id: IdDto): Promise<void> {
-    await this.database.projects.delete({
+    await this.database.project.delete({
       where: {
         id,
       },
@@ -130,7 +130,7 @@ export class ProjectService {
   }
 
   async getSpecs(id: IdDto, resType: "yaml" | "json" | "html") {
-    const project = await this.database.projects.findUnique({
+    const project = await this.database.project.findUnique({
       where: {
         id,
         type: "SERVER",
@@ -182,7 +182,7 @@ export class ProjectService {
   }
 
   async getDoc(id: IdDto) {
-    const project = await this.database.projects.findUnique({
+    const project = await this.database.project.findUnique({
       where: {
         id,
       },
@@ -199,7 +199,7 @@ export class ProjectService {
   }
 
   async getLive(id: IdDto) {
-    const project = await this.database.projects.findUnique({
+    const project = await this.database.project.findUnique({
       where: {
         id,
       },
@@ -216,7 +216,7 @@ export class ProjectService {
   }
 
   async getCode(id: IdDto) {
-    const project = await this.database.projects.findUnique({
+    const project = await this.database.project.findUnique({
       where: {
         id,
       },

@@ -32,10 +32,13 @@ jobs:
         run: pnpm run db:generate
 
       - name: Check formatting
-        run: pnpm format:check
+        run: pnpm run format:check
+
+      - name: Type check
+        run: pnpm run type:check
 
       - name: Run lint
-        run: pnpm lint
+        run: pnpm run lint
 
       - name: Build
-        run: pnpm build
+        run: pnpm run build

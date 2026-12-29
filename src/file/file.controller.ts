@@ -17,7 +17,7 @@ import { OptionalAuth } from "@/auth/optional-auth.decorator.js";
 import { FileService } from "./file.service.js";
 import type { Request, Response } from "express";
 import { CurrentAdmin } from "@/auth/current-admin.decorator.js";
-import type { Admins } from "@/generated/prisma/client.js";
+import type { Admin } from "@/generated/prisma/client.js";
 import { ZodParam } from "@/common/validation/index.js";
 import { type IdDto, idSchema } from "./dto/common.dto.js";
 
@@ -39,7 +39,7 @@ export class FileController {
     @Res({ passthrough: true }) res: Response,
     @ZodParam(idSchema) id: IdDto,
     @Headers("if-none-match") ifNoneMatch?: string,
-    @CurrentAdmin() admin?: Admins
+    @CurrentAdmin() admin?: Admin
   ): Promise<StreamableFile | Response> {
     const result = await this.fileService.get(id, ifNoneMatch, !!admin);
 

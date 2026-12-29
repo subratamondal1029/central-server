@@ -25,7 +25,20 @@ enum ProjectProvider {
   PERSONAL
 }
 
-model Admins {
+enum JobType {
+  IMAGE_PROCESSING
+  VIDEO_PROCESSING
+  EMAIL
+}
+
+enum JobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model Admin {
   id            Boolean @id @default(true)
   name          String
   email         String
@@ -43,19 +56,19 @@ model Admins {
   updatedAt DateTime @updatedAt
 }
 
-model Owners {
-  id       Int        @id @default(autoincrement())
+model Owner {
+  id       Int       @id @default(autoincrement())
   name     String
-  email    String     @unique
+  email    String    @unique
   phone    String?
   photo    String?
-  projects Projects[]
+  projects Project[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
-model Projects {
+model Project {
   id          Int             @id @default(autoincrement())
   title       String
   description String
@@ -69,7 +82,7 @@ model Projects {
   tags        String[]        @default([])
   provider    ProjectProvider @default(PERSONAL)
   ownerId     Int
-  owner       Owners          @relation(fields: [ownerId], references: [id])
+  owner       Owner           @relation(fields: [ownerId], references: [id])
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -87,4 +100,34 @@ model File {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model Job {
+  id Int @id @default(autoincrement())
+
+  type   JobType
+  status JobStatus @default(PENDING)
+
+  // Job input
+  payload Json
+
+  // Processing information
+  attempts    Int     @default(0)
+  maxAttempts Int     @default(3)
+  error       String? @db.Text
+
+  // Timestamps
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  startedAt   DateTime?
+  nextRetryAt DateTime?
+  completedAt DateTime?
+
+  // Recovery / ownership
+  lockedAt    DateTime?
+  heartbeatAt DateTime?
+
+  @@index([type, status, attempts, createdAt]) // Fresh Job
+  @@index([type, status, nextRetryAt]) // Retry Job
+  @@index([type, status, heartbeatAt]) // Abandoned Job
 }

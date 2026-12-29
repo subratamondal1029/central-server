@@ -2,7 +2,7 @@ import { Body, Controller, Get, Post, Res, UseGuards } from "@nestjs/common";
 import { AuthService } from "./auth.service.js";
 import { AuthGuard } from "./auth.guard.js";
 import { CurrentAdmin } from "./current-admin.decorator.js";
-import type { Admins } from "@/generated/prisma/client.js";
+import type { Admin } from "@/generated/prisma/client.js";
 import type { Response } from "express";
 
 @Controller("auth")
@@ -35,7 +35,7 @@ export class AuthController {
 
   @UseGuards(AuthGuard)
   @Get("/me")
-  async getUser(@CurrentAdmin() admin: Admins) {
+  async getUser(@CurrentAdmin() admin: Admin) {
     return {
       name: admin.name,
       email: admin.email,

@@ -7,7 +7,7 @@ import {
 } from "@nestjs/common";
 import type { Request } from "express";
 import { AuthService } from "./auth.service.js";
-import { Admins } from "@/generated/prisma/client.js";
+import type { Admin } from "@/generated/prisma/client.js";
 import { Reflector } from "@nestjs/core";
 import { IS_OPTIONAL_AUTH_KEY } from "./optional-auth.decorator.js";
 
@@ -15,7 +15,7 @@ import { IS_OPTIONAL_AUTH_KEY } from "./optional-auth.decorator.js";
  * Express request extended with the authenticated admin payload.
  */
 export interface AuthenticatedRequest extends Request {
-  admin?: Admins;
+  admin?: Admin;
 }
 
 /**
