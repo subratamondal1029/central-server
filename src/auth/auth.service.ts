@@ -6,7 +6,7 @@ import { ConfigService } from "@nestjs/config";
 import { generateSecret, verify, generateURI } from "otplib";
 import QRCode from "qrcode";
 
-import type { Admins } from "@prisma/generated/client.js";
+import type { Admin } from "@prisma/generated/client.js";
 import { JwtService } from "@nestjs/jwt";
 
 type JwtPayload = {
@@ -24,8 +24,8 @@ export class AuthService {
     this.jwtConfig = this.config.getOrThrow("jwt", { infer: true });
   }
 
-  private async findAdmin(): Promise<Admins> {
-    const admin = await this.databaseService.admins.findUnique({
+  private async findAdmin(): Promise<Admin> {
+    const admin = await this.databaseService.admin.findUnique({
       where: {
         id: true,
       },
@@ -75,7 +75,7 @@ export class AuthService {
 
     if (!secret) {
       secret = generateSecret();
-      await this.databaseService.admins.update({
+      await this.databaseService.admin.update({
         where: {
           id: admin.id,
         },
@@ -103,7 +103,7 @@ export class AuthService {
       throw new HttpException("Invalid code", HttpStatus.UNAUTHORIZED);
     }
 
-    await this.databaseService.admins.update({
+    await this.databaseService.admin.update({
       where: {
         id: admin.id,
       },
@@ -132,7 +132,7 @@ export class AuthService {
     }
 
     const secret = generateSecret();
-    await this.databaseService.admins.update({
+    await this.databaseService.admin.update({
       where: {
         id: admin.id,
       },
@@ -148,7 +148,7 @@ export class AuthService {
     return { uri, qrCode, secret };
   }
 
-  async verifyToken(token: string): Promise<Admins | null> {
+  async verifyToken(token: string): Promise<Admin | null> {
     try {
       const decoded = (await this.jwtService.verifyAsync(token, {
         secret: this.jwtConfig.secret,
@@ -158,7 +158,7 @@ export class AuthService {
         return null;
       }
 
-      return await this.databaseService.admins.findUnique({
+      return await this.databaseService.admin.findUnique({
         where: {
           id: decoded.sub,
         },
