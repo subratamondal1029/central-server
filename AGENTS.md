@@ -17,7 +17,8 @@ A REST API backend built with NestJS that serves as the central interface for my
 
 - **Install dependencies:** `pnpm install`
 - **Run unit tests:** `pnpm test` _(not implemented yet)_
-- **Lint & type-check:** `pnpm run lint`
+- **Lint:** `pnpm run lint`
+- **Type-check:** `pnpm run type:check` _(runs TypeScript without generating JavaScript)_
 - **Format check:** `pnpm run format:check`
 - **DB Migration:** `pnpm run db:migration --name <MIGRATION_NAME>`
 - **Generate Prisma Client:** `pnpm run db:generate`
@@ -59,4 +60,4 @@ A REST API backend built with NestJS that serves as the central interface for my
 
 ## Verification
 
-- Always run `pnpm run lint` and `pnpm run format:check` after writing or modifying code.
+- Always run `pnpm run type:check`, `pnpm run lint`, and `pnpm run format:check` after writing or modifying code.
