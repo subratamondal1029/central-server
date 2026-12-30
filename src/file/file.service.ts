@@ -17,13 +17,15 @@ import { IdDto, KeyDto } from "./dto/common.dto.js";
 import { Readable } from "node:stream";
 import { ConfigService } from "@nestjs/config";
 import { Config } from "@/config/configuration.js";
+import { JobService } from "@/job/job.service.js";
 
 @Injectable()
 export class FileService {
   constructor(
     private readonly config: ConfigService<Config, true>,
     private readonly database: DatabaseService,
-    private readonly storage: StorageService
+    private readonly storage: StorageService,
+    private readonly job: JobService
   ) {}
 
   async upload(req: Request): Promise<{ key: string }> {
@@ -34,10 +36,10 @@ export class FileService {
       headers: req.headers,
       limits: { files: fileUploadConfig.maxFileCount, fileSize: fileUploadConfig.maxFileSize },
     });
-    const key = `raw/${randomUUID()}`;
+    const key = `uploads/${randomUUID()}`;
     let upload: Promise<unknown> | undefined;
 
-    await this.database.file.create({
+    const { id: fileId } = await this.database.file.create({
       data: {
         key,
       },
@@ -77,6 +79,9 @@ export class FileService {
     if (error) throw error;
 
     // add file processing job
+    await this.job.addJob("FILE_PROCESSING", {
+      fileId,
+    });
     return { key };
   }
 
@@ -131,7 +136,6 @@ export class FileService {
         where: { key },
         data: { deleted: true },
       });
-      // add file cleanup job
     } catch (error) {
       if (error instanceof PrismaClientKnownRequestError && error.code === "P2025") {
         throw new NotFoundException("File not found", { cause: error });
