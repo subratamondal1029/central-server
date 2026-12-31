@@ -9,6 +9,7 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { Throttle } from "@nestjs/throttler";
+import { RATE_LIMIT } from "@/config/configuration.js";
 import { AuthGuard } from "@/auth/auth.guard.js";
 import { ZodBody, ZodParam } from "@/common/validation/index.js";
 import { type CreateOwnerDto, createOwnerSchema } from "./dto/create-owner.dto.js";
@@ -22,7 +23,7 @@ export class OwnerController {
 
   @Post()
   @UseGuards(AuthGuard)
-  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Throttle({ default: { limit: RATE_LIMIT.protected, ttl: RATE_LIMIT.ttl } })
   create(@ZodBody(createOwnerSchema) body: CreateOwnerDto) {
     return this.ownerService.create(body);
   }
@@ -39,14 +40,14 @@ export class OwnerController {
 
   @Patch(":id")
   @UseGuards(AuthGuard)
-  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Throttle({ default: { limit: RATE_LIMIT.protected, ttl: RATE_LIMIT.ttl } })
   update(@ZodParam(idSchema, "id") id: IdDto, @ZodBody(updateOwnerSchema) body: UpdateOwnerDto) {
     return this.ownerService.update(id, body);
   }
 
   @Delete(":id")
   @UseGuards(AuthGuard)
-  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Throttle({ default: { limit: RATE_LIMIT.protected, ttl: RATE_LIMIT.ttl } })
   @HttpCode(HttpStatus.NO_CONTENT)
   delete(@ZodParam(idSchema, "id") id: IdDto) {
     return this.ownerService.delete(id);
