@@ -6,7 +6,7 @@ export const createProjectSchema = z.object({
   title: z.string().min(3).max(100),
   description: z.string().min(10).max(10000),
   image: z.uuid(),
-  video: z.uuid(),
+  video: z.uuid().optional(),
   type: uppercaseEnumSchema(ProjectType).default(ProjectType.OTHER),
   live: z.url().optional(),
   doc: z.url().optional(),

@@ -9,16 +9,16 @@ import { CreateProjectDto } from "./dto/create-project.dto.js";
 import { GetProjectDto } from "./dto/get-project.dto.js";
 import { UpdateProjectDto } from "./dto/update-project.dto.js";
 import { IdDto } from "./dto/common.dto.js";
-import { StorageService } from "@/storage/storage.service.js";
 
 import { text } from "node:stream/consumers";
 import { Prisma } from "@/generated/prisma/client.js";
+import { FileService } from "@/file/file.service.js";
 
 @Injectable()
 export class ProjectService {
   constructor(
     private readonly database: DatabaseService,
-    private readonly storage: StorageService
+    private readonly file: FileService
   ) {}
 
   private getSwaggerHtml(specs: string): string {
@@ -118,6 +118,17 @@ export class ProjectService {
   }
 
   async update(id: IdDto, dto: UpdateProjectDto) {
+    const project = await this.getOne(id);
+
+    const fileIds = [];
+
+    if (project.image) fileIds.push(project.image);
+    if (project.video) fileIds.push(project.video);
+    if (project.specs) fileIds.push(project.specs);
+
+    // TODO: check user provided files then delete
+    await this.file.deleteMany(fileIds);
+
     const result = await this.database.project.update({
       where: {
         id,
@@ -129,6 +140,15 @@ export class ProjectService {
   }
 
   async delete(id: IdDto): Promise<void> {
+    const project = await this.getOne(id);
+    const fileIds: string[] = [];
+
+    if (project.image) fileIds.push(project.image);
+    if (project.video) fileIds.push(project.video);
+    if (project.specs) fileIds.push(project.specs);
+
+    await this.file.deleteMany(fileIds);
+
     await this.database.project.delete({
       where: {
         id,
@@ -151,21 +171,29 @@ export class ProjectService {
       throw new NotFoundException("Project specs not found");
     }
 
-    const specsStream = await this.storage.getStream(project.specs);
+    const specsFile = await this.file.get(project.specs); //TODO: use relation here
 
-    if (specsStream.contentType) {
-      if (resType === "yaml" && specsStream.contentType !== "application/yaml") {
+    if (!specsFile.public) {
+      throw new NotFoundException("Project specs file not found");
+    }
+
+    if (specsFile.isCached) {
+      throw new InternalServerErrorException("Unexpected cached response");
+    }
+
+    if (specsFile.contentType) {
+      if (resType === "yaml" && specsFile.contentType !== "application/yaml") {
         throw new BadRequestException("Invalid specs content type");
       }
 
-      if (resType === "json" && specsStream.contentType !== "application/json") {
+      if (resType === "json" && specsFile.contentType !== "application/json") {
         throw new BadRequestException("Invalid specs content type");
       }
     }
 
     let specs: string;
     try {
-      specs = await text(specsStream.stream);
+      specs = await text(specsFile.body);
     } catch (error) {
       throw new InternalServerErrorException("Failed to read project specs", {
         cause: error,
