@@ -9,6 +9,7 @@ A central backend powering multiple client-side applications with shared REST AP
 - **Object Storage:** S3-compatible storage (`@aws-sdk/client-s3`)
 - **Auth:** TOTP (`otplib`) + JWT (`@nestjs/jwt`)
 - **Validation:** Zod
+- **Rate Limiting:** `@nestjs/throttler`
 - **Package Manager:** pnpm
 
 ## Auth & Responses
@@ -16,6 +17,10 @@ A central backend powering multiple client-side applications with shared REST AP
 - **Authentication:** Single-admin setup using **TOTP** (authenticator app via `otplib` + QR code) and short-lived **15m JWT** tokens.
 - **Authorization:** Protected routes use a NestJS **Guard** (`AuthGuard`) that validates the `Bearer` token and attaches the admin to `request.admin`.
 - **Standardized Responses:** A global **Interceptor** (`ResponseInterceptor`) wraps JSON responses and a global **Exception Filter** (`HttpExceptionFilter`) formats all errors consistently (logging stack traces server-side without exposing them).
+- **Rate Limiting:** Configured in `src/config/configuration.ts` (`RATE_LIMIT`) and registered via `src/config/throttler.config.ts` with a global `ThrottlerGuard`.
+  - **Global:** `100` req / `60s`
+  - **Protected & file routes:** `10` req / `60s`
+  - **Auth routes (`/auth/*`):** `5` req / `60s` (`10` req / `60s` on `/auth/me`)
 
 ## DB ER Diagram
 
@@ -58,21 +63,22 @@ JWT_EXPIRES_IN=15m
 
 ```bash
 # Development (watch mode)
-pnpm start:dev
+pnpm run start:dev
 
 # Build (generates Prisma client & builds app)
-pnpm build
+pnpm run build
 
 # Production
-pnpm start:prod
+pnpm run start:prod
 
 # Tests
-pnpm test
-pnpm test:e2e
+pnpm run test
+pnpm run test:e2e
 
 # Lint & Format
-pnpm lint
-pnpm lint:fix
-pnpm format
-pnpm format:check
+pnpm run lint
+pnpm run lint:fix
+pnpm run format
+pnpm run format:check
+pnpm run type:check
 ```
