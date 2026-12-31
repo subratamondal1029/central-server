@@ -21,7 +21,6 @@ export class JobSchedule {
       const files = await this.database.file.findMany({
         where: {
           deleted: true,
-          ready: true,
         },
       });
 
