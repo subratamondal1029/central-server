@@ -1,6 +1,15 @@
 import { AuthGuard } from "@/auth/auth.guard.js";
 import { ZodBody, ZodParam } from "@/common/validation/index.js";
-import { Controller, Delete, Get, Patch, Post, UseGuards } from "@nestjs/common";
+import {
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Patch,
+  Post,
+  UseGuards,
+} from "@nestjs/common";
 import { type CreateOwnerDto, createOwnerSchema } from "./dto/create-owner.dto.js";
 import { type IdDto, idSchema } from "./dto/common.dto.js";
 import { updateOwnerSchema, type UpdateOwnerDto } from "./dto/update-owner.dto.js";
@@ -34,6 +43,7 @@ export class OwnerController {
 
   @Delete(":id")
   @UseGuards(AuthGuard)
+  @HttpCode(HttpStatus.NO_CONTENT)
   delete(@ZodParam(idSchema, "id") id: IdDto) {
     return this.ownerService.delete(id);
   }
