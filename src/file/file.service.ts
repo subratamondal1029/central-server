@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   GoneException,
   Injectable,
@@ -13,20 +14,22 @@ import { StorageService } from "@/storage/storage.service.js";
 import { pipeline } from "node:stream/promises";
 import { Request } from "express";
 import { PrismaClientKnownRequestError } from "@/generated/prisma/internal/prismaNamespace.js";
-import { IdDto, KeyDto } from "./dto/common.dto.js";
+import { IdDto } from "./dto/common.dto.js";
 import { Readable } from "node:stream";
 import { ConfigService } from "@nestjs/config";
 import { Config } from "@/config/configuration.js";
+import { JobService } from "@/job/job.service.js";
 
 @Injectable()
 export class FileService {
   constructor(
     private readonly config: ConfigService<Config, true>,
     private readonly database: DatabaseService,
-    private readonly storage: StorageService
+    private readonly storage: StorageService,
+    private readonly job: JobService
   ) {}
 
-  async upload(req: Request): Promise<{ key: string }> {
+  async upload(req: Request): Promise<{ id: string }> {
     if (!req.is("multipart/form-data")) throw new BadRequestException("Expected multipart");
 
     const fileUploadConfig = this.config.getOrThrow("fileUpload", { infer: true });
@@ -34,10 +37,10 @@ export class FileService {
       headers: req.headers,
       limits: { files: fileUploadConfig.maxFileCount, fileSize: fileUploadConfig.maxFileSize },
     });
-    const key = `raw/${randomUUID()}`;
+    const key = `uploads/${randomUUID()}`;
     let upload: Promise<unknown> | undefined;
 
-    await this.database.file.create({
+    const { id: fileId } = await this.database.file.create({
       data: {
         key,
       },
@@ -45,6 +48,8 @@ export class FileService {
         id: true,
       },
     });
+
+    // store name and size after upload finishes
 
     bb.on("file", (_field, file, info) => {
       upload = this.storage
@@ -77,7 +82,10 @@ export class FileService {
     if (error) throw error;
 
     // add file processing job
-    return { key };
+    await this.job.addJob("FILE_PROCESSING", {
+      fileId,
+    });
+    return { id: fileId };
   }
 
   async get(
@@ -95,7 +103,8 @@ export class FileService {
       select: { id: true, key: true, ready: true, deleted: true, isPublic: true },
     });
 
-    if (!file || !file.ready) throw new NotFoundException("File not found");
+    if (!file) throw new NotFoundException("File not found");
+    if (!file.ready) throw new ConflictException("File is not ready yet to read");
 
     if (file.deleted) throw new GoneException("File no longer exists");
 
@@ -124,14 +133,25 @@ export class FileService {
     }
   }
 
-  async delete(key: KeyDto): Promise<void> {
+  async delete(id: IdDto): Promise<void> {
     try {
-      await this.storage.delete(key);
       await this.database.file.update({
-        where: { key },
-        data: { deleted: true },
+        where: { id, deleted: false },
+        data: { deleted: true }, // clean-up worker will delete
       });
-      // add file cleanup job
+    } catch (error) {
+      if (error instanceof PrismaClientKnownRequestError && error.code === "P2025") {
+        throw new NotFoundException("File not found", { cause: error });
+      } else throw error;
+    }
+  }
+
+  async deleteMany(ids: IdDto[]): Promise<void> {
+    try {
+      await this.database.file.updateMany({
+        where: { id: { in: ids }, deleted: false },
+        data: { deleted: true }, // clean-up worker will delete
+      });
     } catch (error) {
       if (error instanceof PrismaClientKnownRequestError && error.code === "P2025") {
         throw new NotFoundException("File not found", { cause: error });

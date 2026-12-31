@@ -1,8 +1,10 @@
-import { Body, Controller, Get, Post, Res, UseGuards } from "@nestjs/common";
+import { Controller, Get, HttpCode, HttpStatus, Post, Res, UseGuards } from "@nestjs/common";
 import { Throttle } from "@nestjs/throttler";
+import { ZodBody } from "@/common/validation/index.js";
 import { AuthService } from "./auth.service.js";
 import { AuthGuard } from "./auth.guard.js";
 import { CurrentAdmin } from "./current-admin.decorator.js";
+import { type AuthCodeDto, authCodeSchema } from "./dto/common.dto.js";
 import type { Admin } from "@/generated/prisma/client.js";
 import type { Response } from "express";
 
@@ -17,18 +19,23 @@ export class AuthController {
   }
 
   @Post("/active")
-  async activateAuth(@Body("code") code: string) {
-    return await this.authService.active(code);
+  @HttpCode(HttpStatus.OK)
+  async activateAuth(@ZodBody(authCodeSchema) body: AuthCodeDto) {
+    return await this.authService.active(body.code);
   }
 
   @Post("/reset")
-  async resetAuth(@Body("code") code: string) {
-    return await this.authService.reset(code);
+  async resetAuth(@ZodBody(authCodeSchema) body: AuthCodeDto) {
+    return await this.authService.reset(body.code);
   }
 
   @Post("/login")
-  async login(@Res({ passthrough: true }) res: Response, @Body("code") code: string) {
-    const { token } = await this.authService.login(code);
+  @HttpCode(HttpStatus.OK)
+  async login(
+    @Res({ passthrough: true }) res: Response,
+    @ZodBody(authCodeSchema) body: AuthCodeDto
+  ) {
+    const { token } = await this.authService.login(body.code);
 
     res.setHeader("x-auth-token", token);
 

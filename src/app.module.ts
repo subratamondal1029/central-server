@@ -2,12 +2,14 @@ import { Module } from "@nestjs/common";
 import { APP_GUARD } from "@nestjs/core";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { ConfigModule } from "@nestjs/config";
+import { ScheduleModule } from "@nestjs/schedule";
 import { DatabaseModule } from "./database/database.module.js";
 import { StorageModule } from "./storage/storage.module.js";
 import { AuthModule } from "./auth/auth.module.js";
 import { ProjectModule } from "./project/project.module.js";
 import { OwnerModule } from "./owner/owner.module.js";
 import { FileModule } from "./file/file.module.js";
+import { JobModule } from "./job/job.module.js";
 
 import configuration from "./config/configuration.js";
 
@@ -19,12 +21,14 @@ import configuration from "./config/configuration.js";
       skipProcessEnv: true,
     }),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
+    ScheduleModule.forRoot(),
     DatabaseModule,
     StorageModule,
     AuthModule,
     OwnerModule,
     ProjectModule,
     FileModule,
+    JobModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

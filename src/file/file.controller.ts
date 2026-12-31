@@ -40,10 +40,10 @@ export class FileController {
   @OptionalAuth()
   async getFile(
     @Res({ passthrough: true }) res: Response,
-    @ZodParam(idSchema) id: IdDto,
+    @ZodParam(idSchema, "id") id: IdDto,
     @Headers("if-none-match") ifNoneMatch?: string,
     @CurrentAdmin() admin?: Admin
-  ): Promise<StreamableFile | Response> {
+  ): Promise<StreamableFile | void> {
     const result = await this.fileService.get(id, ifNoneMatch, !!admin);
 
     // set header
@@ -55,7 +55,8 @@ export class FileController {
     res.setHeader("ETag", result.eTag);
 
     if (result.isCached) {
-      return res.status(HttpStatus.NOT_MODIFIED).end();
+      res.status(HttpStatus.NOT_MODIFIED);
+      return;
     }
 
     return new StreamableFile(result.body, {
@@ -68,7 +69,7 @@ export class FileController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @UseGuards(AuthGuard)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
-  async deleteFile(@ZodParam(idSchema) id: IdDto): Promise<void> {
+  async deleteFile(@ZodParam(idSchema, "id") id: IdDto): Promise<void> {
     await this.fileService.delete(id);
   }
 }

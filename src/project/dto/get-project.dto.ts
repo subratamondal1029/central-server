@@ -1,10 +1,11 @@
 import { ProjectProvider, ProjectType } from "@/generated/prisma/enums.js";
 import { z } from "zod";
+import { tagsQuerySchema, uppercaseEnumSchema } from "./common.dto.js";
 
 export const getProjectSchema = z.object({
-  type: z.enum(ProjectType).optional(),
-  provider: z.enum(ProjectProvider).optional(),
-  tags: z.array(z.string().min(1)).optional(),
+  type: uppercaseEnumSchema(ProjectType).optional(),
+  provider: uppercaseEnumSchema(ProjectProvider).optional(),
+  tags: tagsQuerySchema.optional(),
 });
 
 export type GetProjectDto = z.infer<typeof getProjectSchema>;

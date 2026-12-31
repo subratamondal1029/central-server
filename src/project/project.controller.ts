@@ -3,21 +3,23 @@ import {
   Delete,
   Get,
   Header,
-  HttpRedirectResponse,
   HttpStatus,
   Patch,
   Post,
-  Redirect,
+  Res,
   UseGuards,
 } from "@nestjs/common";
 import { Throttle } from "@nestjs/throttler";
+import type { Response } from "express";
 
 import { AuthGuard } from "@/auth/auth.guard.js";
+import { RawResponse } from "@/common/decorator/raw-response.decorator.js";
 import { ZodBody, ZodParam, ZodQuery } from "@/common/validation/index.js";
 import { ProjectService } from "./project.service.js";
 import { type CreateProjectDto, createProjectSchema } from "./dto/create-project.dto.js";
 import { type IdDto, idSchema } from "./dto/common.dto.js";
 import { type GetProjectDto, getProjectSchema } from "./dto/get-project.dto.js";
+import { type UpdateProjectDto, updateProjectSchema } from "./dto/update-project.dto.js";
 
 @Controller("projects")
 export class ProjectController {
@@ -36,7 +38,7 @@ export class ProjectController {
   }
 
   @Get(":id")
-  async getOne(@ZodParam(idSchema) id: IdDto) {
+  async getOne(@ZodParam(idSchema, "id") id: IdDto) {
     return await this.projectService.getOne(id);
   }
 
@@ -44,8 +46,8 @@ export class ProjectController {
   @UseGuards(AuthGuard)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   async update(
-    @ZodParam(idSchema) id: IdDto,
-    @ZodBody(createProjectSchema) body: CreateProjectDto
+    @ZodParam(idSchema, "id") id: IdDto,
+    @ZodBody(updateProjectSchema) body: UpdateProjectDto
   ) {
     return await this.projectService.update(id, body);
   }
@@ -53,56 +55,45 @@ export class ProjectController {
   @Delete(":id")
   @UseGuards(AuthGuard)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
-  async delete(@ZodParam(idSchema) id: IdDto) {
+  async delete(@ZodParam(idSchema, "id") id: IdDto) {
     return await this.projectService.delete(id);
   }
 
   @Get(":id/api/specs/html")
   @Header("Content-Type", "text/html")
-  async getSpecs(@ZodParam(idSchema) id: IdDto) {
+  async getSpecs(@ZodParam(idSchema, "id") id: IdDto) {
     return await this.projectService.getSpecs(id, "html");
   }
 
   @Get(":id/api/specs/json")
+  @RawResponse()
   @Header("Content-Type", "application/json")
-  async getSpecsJson(@ZodParam(idSchema) id: IdDto) {
-    // TODO: handle the raw data transfer and skip the interceptor response wrapper for json
+  async getSpecsJson(@ZodParam(idSchema, "id") id: IdDto) {
     return await this.projectService.getSpecs(id, "json");
   }
 
   @Get(":id/api/specs/yaml")
+  @RawResponse()
   @Header("Content-Type", "application/yaml")
-  async getSpecsYaml(@ZodParam(idSchema) id: IdDto) {
+  async getSpecsYaml(@ZodParam(idSchema, "id") id: IdDto) {
     return await this.projectService.getSpecs(id, "yaml");
   }
 
   @Get(":id/doc")
-  @Redirect()
-  async getDoc(@ZodParam(idSchema) id: IdDto): Promise<HttpRedirectResponse> {
+  async getDoc(@ZodParam(idSchema, "id") id: IdDto, @Res() res: Response): Promise<void> {
     const docUrl = await this.projectService.getDoc(id);
-    return {
-      url: docUrl,
-      statusCode: HttpStatus.FOUND,
-    };
+    res.status(HttpStatus.FOUND).redirect(docUrl);
   }
 
   @Get(":id/live")
-  @Redirect()
-  async getLive(@ZodParam(idSchema) id: IdDto): Promise<HttpRedirectResponse> {
+  async getLive(@ZodParam(idSchema, "id") id: IdDto, @Res() res: Response): Promise<void> {
     const liveUrl = await this.projectService.getLive(id);
-    return {
-      url: liveUrl,
-      statusCode: HttpStatus.FOUND,
-    };
+    res.status(HttpStatus.FOUND).redirect(liveUrl);
   }
 
   @Get(":id/code")
-  @Redirect()
-  async getCode(@ZodParam(idSchema) id: IdDto): Promise<HttpRedirectResponse> {
+  async getCode(@ZodParam(idSchema, "id") id: IdDto, @Res() res: Response): Promise<void> {
     const codeUrl = await this.projectService.getCode(id);
-    return {
-      url: codeUrl,
-      statusCode: HttpStatus.FOUND,
-    };
+    res.status(HttpStatus.FOUND).redirect(codeUrl);
   }
 }
