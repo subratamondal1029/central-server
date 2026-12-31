@@ -28,5 +28,9 @@
    - Full CRUD lifecycle using a test owner.
    - Case-insensitive `type` / `provider` enums and comma-separated, case-insensitive `tags` query filtering.
    - Specs/doc/live/code routes (including `404` when missing).
-5. **Cleanup**
+5. **Rate limiting (once merged)**
+   - Send requests up to the configured limit and verify normal responses.
+   - Exceed the limit and verify `429 Too Many Requests` (and check `Retry-After` / rate-limit headers if enabled).
+   - Verify limits reset after the TTL window (or are isolated per route/IP if configured).
+6. **Cleanup**
    - Delete created test records (or reset test DB) in `afterAll`.
