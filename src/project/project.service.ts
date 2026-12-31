@@ -122,9 +122,9 @@ export class ProjectService {
 
     const fileIds = [];
 
-    if (project.image) fileIds.push(project.image);
-    if (project.video) fileIds.push(project.video);
-    if (project.specs) fileIds.push(project.specs);
+    if (project.image && dto.image) fileIds.push(project.image);
+    if (project.video && dto.video) fileIds.push(project.video);
+    if (project.specs && dto.specs) fileIds.push(project.specs);
 
     // TODO: check user provided files then delete
     await this.file.deleteMany(fileIds);
