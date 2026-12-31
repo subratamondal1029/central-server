@@ -40,7 +40,7 @@ export class FileController {
     @ZodParam(idSchema, "id") id: IdDto,
     @Headers("if-none-match") ifNoneMatch?: string,
     @CurrentAdmin() admin?: Admin
-  ): Promise<StreamableFile | Response> {
+  ): Promise<StreamableFile | void> {
     const result = await this.fileService.get(id, ifNoneMatch, !!admin);
 
     // set header
@@ -52,7 +52,8 @@ export class FileController {
     res.setHeader("ETag", result.eTag);
 
     if (result.isCached) {
-      return res.status(HttpStatus.NOT_MODIFIED).end();
+      res.status(HttpStatus.NOT_MODIFIED);
+      return;
     }
 
     return new StreamableFile(result.body, {
