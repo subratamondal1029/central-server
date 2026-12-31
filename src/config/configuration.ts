@@ -1,5 +1,12 @@
 import { envSchema } from "./env.schema.js";
 
+export const RATE_LIMIT = {
+  ttl: 60_000,
+  global: 100,
+  auth: 5,
+  protected: 10,
+} as const;
+
 const configuration = () => {
   const env = envSchema.parse(process.env);
 
@@ -9,6 +16,8 @@ const configuration = () => {
       port: env.PORT,
       environment: env.NODE_ENV,
     },
+
+    rateLimit: RATE_LIMIT,
 
     database: {
       url: env.DATABASE_URL,

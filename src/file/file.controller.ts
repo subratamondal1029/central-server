@@ -11,6 +11,8 @@ import {
   StreamableFile,
   UseGuards,
 } from "@nestjs/common";
+import { Throttle } from "@nestjs/throttler";
+import { RATE_LIMIT } from "@/config/configuration.js";
 
 import { AuthGuard } from "@/auth/auth.guard.js";
 import { OptionalAuth } from "@/auth/optional-auth.decorator.js";
@@ -27,6 +29,7 @@ export class FileController {
 
   @Post()
   @UseGuards(AuthGuard)
+  @Throttle({ default: { limit: RATE_LIMIT.protected, ttl: RATE_LIMIT.ttl } })
   @HttpCode(HttpStatus.ACCEPTED)
   uploadFile(@Req() req: Request) {
     return this.fileService.upload(req);
@@ -34,6 +37,7 @@ export class FileController {
 
   @Get(":id")
   @UseGuards(AuthGuard)
+  @Throttle({ default: { limit: RATE_LIMIT.protected, ttl: RATE_LIMIT.ttl } })
   @OptionalAuth()
   async getFile(
     @Res({ passthrough: true }) res: Response,
@@ -65,6 +69,7 @@ export class FileController {
   @Delete(":id")
   @HttpCode(HttpStatus.NO_CONTENT)
   @UseGuards(AuthGuard)
+  @Throttle({ default: { limit: RATE_LIMIT.protected, ttl: RATE_LIMIT.ttl } })
   async deleteFile(@ZodParam(idSchema, "id") id: IdDto): Promise<void> {
     await this.fileService.delete(id);
   }

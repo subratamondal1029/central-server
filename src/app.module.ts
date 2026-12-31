@@ -1,4 +1,6 @@
 import { Module } from "@nestjs/common";
+import { APP_GUARD } from "@nestjs/core";
+import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { ConfigModule } from "@nestjs/config";
 import { ScheduleModule } from "@nestjs/schedule";
 import { DatabaseModule } from "./database/database.module.js";
@@ -10,6 +12,7 @@ import { FileModule } from "./file/file.module.js";
 import { JobModule } from "./job/job.module.js";
 
 import configuration from "./config/configuration.js";
+import { throttlerConfig } from "./config/throttler.config.js";
 
 @Module({
   imports: [
@@ -18,6 +21,7 @@ import configuration from "./config/configuration.js";
       load: [configuration],
       skipProcessEnv: true,
     }),
+    ThrottlerModule.forRootAsync(throttlerConfig),
     ScheduleModule.forRoot(),
     DatabaseModule,
     StorageModule,
@@ -27,5 +31,6 @@ import configuration from "./config/configuration.js";
     FileModule,
     JobModule,
   ],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}

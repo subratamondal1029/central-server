@@ -1,4 +1,6 @@
 import { Controller, Get, HttpCode, HttpStatus, Post, Res, UseGuards } from "@nestjs/common";
+import { Throttle } from "@nestjs/throttler";
+import { RATE_LIMIT } from "@/config/configuration.js";
 import { ZodBody } from "@/common/validation/index.js";
 import { AuthService } from "./auth.service.js";
 import { AuthGuard } from "./auth.guard.js";
@@ -8,6 +10,7 @@ import type { Admin } from "@/generated/prisma/client.js";
 import type { Response } from "express";
 
 @Controller("auth")
+@Throttle({ default: { limit: RATE_LIMIT.auth, ttl: RATE_LIMIT.ttl } })
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
@@ -41,6 +44,7 @@ export class AuthController {
   }
 
   @UseGuards(AuthGuard)
+  @Throttle({ default: { limit: RATE_LIMIT.protected, ttl: RATE_LIMIT.ttl } })
   @Get("/me")
   async getUser(@CurrentAdmin() admin: Admin) {
     return {
