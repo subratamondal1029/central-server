@@ -93,8 +93,12 @@ export class AuthService {
   async active(code: string): Promise<void> {
     const admin = await this.findAdmin();
 
-    if (!admin.authEnable || !admin.authSecret) {
-      throw new HttpException("Auth is not enabled", HttpStatus.FORBIDDEN);
+    if (!admin.authSecret) {
+      throw new HttpException("Auth secret not found", HttpStatus.FORBIDDEN);
+    }
+
+    if (admin.authEnable) {
+      throw new HttpException("Auth is already active", HttpStatus.FORBIDDEN);
     }
 
     const isValid = await this.verifyCode(admin.authSecret, code);

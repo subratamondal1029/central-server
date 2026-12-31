@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Res, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, Res, UseGuards } from "@nestjs/common";
 import { AuthService } from "./auth.service.js";
 import { AuthGuard } from "./auth.guard.js";
 import { CurrentAdmin } from "./current-admin.decorator.js";
@@ -15,6 +15,7 @@ export class AuthController {
   }
 
   @Post("/active")
+  @HttpCode(HttpStatus.OK)
   async activateAuth(@Body("code") code: string) {
     return await this.authService.active(code);
   }
@@ -25,6 +26,7 @@ export class AuthController {
   }
 
   @Post("/login")
+  @HttpCode(HttpStatus.OK)
   async login(@Res({ passthrough: true }) res: Response, @Body("code") code: string) {
     const { token } = await this.authService.login(code);
 
