@@ -1,6 +1,5 @@
-import { PipeTransform } from "@nestjs/common";
+import { BadRequestException, PipeTransform } from "@nestjs/common";
 import { z } from "zod";
-import { ErrorResponse } from "@/common/api-response.js";
 
 export class ZodValidationPipe<T> implements PipeTransform {
   constructor(private schema: z.ZodType<T>) {}
@@ -14,7 +13,10 @@ export class ZodValidationPipe<T> implements PipeTransform {
         message: issue.message,
       }));
 
-      throw new ErrorResponse(400, "Invalid input", JSON.stringify(formattedError));
+      throw new BadRequestException({
+        message: "Invalid input",
+        error: JSON.stringify(formattedError),
+      });
     }
 
     return result.data;

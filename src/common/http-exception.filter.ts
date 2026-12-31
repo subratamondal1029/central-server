@@ -7,6 +7,7 @@ import {
   Logger,
 } from "@nestjs/common";
 import type { Response } from "express";
+import { ZodError } from "zod";
 
 import { ErrorResponse } from "./api-response.js";
 
@@ -58,6 +59,16 @@ export class HttpExceptionFilter implements ExceptionFilter {
       message = exception.message;
       error = exception.error;
       stack = exception.getStack();
+    } else if (exception instanceof ZodError) {
+      statusCode = HttpStatus.BAD_REQUEST;
+      message = "Invalid input";
+      error = JSON.stringify(
+        exception.issues.map((issue) => ({
+          path: issue.path,
+          message: issue.message,
+        }))
+      );
+      stack = exception.stack;
     } else if (exception instanceof Error) {
       message = exception.message;
       error = exception.name;
