@@ -10,6 +10,7 @@ import {
   Redirect,
   UseGuards,
 } from "@nestjs/common";
+import { Throttle } from "@nestjs/throttler";
 
 import { AuthGuard } from "@/auth/auth.guard.js";
 import { ZodBody, ZodParam, ZodQuery } from "@/common/validation/index.js";
@@ -24,6 +25,7 @@ export class ProjectController {
 
   @Post()
   @UseGuards(AuthGuard)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   async create(@ZodBody(createProjectSchema) body: CreateProjectDto) {
     return await this.projectService.create(body);
   }
@@ -40,6 +42,7 @@ export class ProjectController {
 
   @Patch(":id")
   @UseGuards(AuthGuard)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   async update(
     @ZodParam(idSchema) id: IdDto,
     @ZodBody(createProjectSchema) body: CreateProjectDto
@@ -49,6 +52,7 @@ export class ProjectController {
 
   @Delete(":id")
   @UseGuards(AuthGuard)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   async delete(@ZodParam(idSchema) id: IdDto) {
     return await this.projectService.delete(id);
   }
