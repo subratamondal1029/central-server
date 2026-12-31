@@ -10,5 +10,6 @@ import { JobModule } from "@/job/job.module.js";
   imports: [AuthModule, DatabaseModule, StorageModule, JobModule],
   controllers: [FileController],
   providers: [FileService],
+  exports: [FileService],
 })
 export class FileModule {}

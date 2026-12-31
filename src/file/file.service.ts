@@ -145,4 +145,17 @@ export class FileService {
       } else throw error;
     }
   }
+
+  async deleteMany(ids: IdDto[]): Promise<void> {
+    try {
+      await this.database.file.updateMany({
+        where: { id: { in: ids }, deleted: false },
+        data: { deleted: true }, // clean-up worker will delete
+      });
+    } catch (error) {
+      if (error instanceof PrismaClientKnownRequestError && error.code === "P2025") {
+        throw new NotFoundException("File not found", { cause: error });
+      } else throw error;
+    }
+  }
 }
