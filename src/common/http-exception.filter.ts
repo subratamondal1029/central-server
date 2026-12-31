@@ -6,9 +6,11 @@ import {
   HttpStatus,
   Logger,
 } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import type { Response } from "express";
 import { ZodError } from "zod";
 
+import { Config } from "@/config/configuration.js";
 import { ErrorResponse } from "./api-response.js";
 
 /**
@@ -18,6 +20,8 @@ import { ErrorResponse } from "./api-response.js";
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(HttpExceptionFilter.name);
+
+  constructor(private readonly config: ConfigService<Config, true>) {}
 
   catch(exception: unknown, host: ArgumentsHost): void {
     const ctx = host.switchToHttp();
@@ -76,7 +80,12 @@ export class HttpExceptionFilter implements ExceptionFilter {
     }
 
     const errorResponse = new ErrorResponse(statusCode, message, error, stack);
-    this.logger.error(errorResponse.getStack());
+    const isProduction =
+      this.config.getOrThrow("app.environment", { infer: true }) === "production";
+
+    if (!isProduction || statusCode >= 500) {
+      this.logger.error(errorResponse.getStack());
+    }
 
     response.status(statusCode).json(errorResponse);
   }
