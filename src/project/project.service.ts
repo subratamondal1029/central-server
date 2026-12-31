@@ -12,6 +12,7 @@ import { IdDto } from "./dto/common.dto.js";
 import { StorageService } from "@/storage/storage.service.js";
 
 import { text } from "node:stream/consumers";
+import { Prisma } from "@/generated/prisma/client.js";
 
 @Injectable()
 export class ProjectService {
@@ -87,13 +88,19 @@ export class ProjectService {
   }
 
   async getAll(dto: GetProjectDto) {
+    const where: Prisma.ProjectWhereInput = {};
+
+    if (dto.type) where.type = dto.type;
+    if (dto.provider) where.provider = dto.provider;
+
+    if (dto.tags) {
+      where.tags = {
+        hasSome: dto.tags,
+      };
+    }
+
     return await this.database.project.findMany({
-      where: {
-        ...dto,
-        tags: {
-          hasSome: dto.tags,
-        },
-      },
+      where,
       include: {
         owner: {
           select: {
