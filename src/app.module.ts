@@ -13,6 +13,7 @@ import { JobModule } from "./job/job.module.js";
 
 import configuration from "./config/configuration.js";
 import { throttlerConfig } from "./config/throttler.config.js";
+import { HealthModule } from "./health/health.module.js";
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { throttlerConfig } from "./config/throttler.config.js";
     ProjectModule,
     FileModule,
     JobModule,
+    HealthModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
