@@ -34,14 +34,14 @@ export class ProjectController {
   }
 
   @Get(":id")
-  async getOne(@ZodParam(idSchema) id: IdDto) {
+  async getOne(@ZodParam(idSchema, "id") id: IdDto) {
     return await this.projectService.getOne(id);
   }
 
   @Patch(":id")
   @UseGuards(AuthGuard)
   async update(
-    @ZodParam(idSchema) id: IdDto,
+    @ZodParam(idSchema, "id") id: IdDto,
     @ZodBody(createProjectSchema) body: CreateProjectDto
   ) {
     return await this.projectService.update(id, body);
@@ -49,32 +49,32 @@ export class ProjectController {
 
   @Delete(":id")
   @UseGuards(AuthGuard)
-  async delete(@ZodParam(idSchema) id: IdDto) {
+  async delete(@ZodParam(idSchema, "id") id: IdDto) {
     return await this.projectService.delete(id);
   }
 
   @Get(":id/api/specs/html")
   @Header("Content-Type", "text/html")
-  async getSpecs(@ZodParam(idSchema) id: IdDto) {
+  async getSpecs(@ZodParam(idSchema, "id") id: IdDto) {
     return await this.projectService.getSpecs(id, "html");
   }
 
   @Get(":id/api/specs/json")
   @Header("Content-Type", "application/json")
-  async getSpecsJson(@ZodParam(idSchema) id: IdDto) {
+  async getSpecsJson(@ZodParam(idSchema, "id") id: IdDto) {
     // TODO: handle the raw data transfer and skip the interceptor response wrapper for json
     return await this.projectService.getSpecs(id, "json");
   }
 
   @Get(":id/api/specs/yaml")
   @Header("Content-Type", "application/yaml")
-  async getSpecsYaml(@ZodParam(idSchema) id: IdDto) {
+  async getSpecsYaml(@ZodParam(idSchema, "id") id: IdDto) {
     return await this.projectService.getSpecs(id, "yaml");
   }
 
   @Get(":id/doc")
   @Redirect()
-  async getDoc(@ZodParam(idSchema) id: IdDto): Promise<HttpRedirectResponse> {
+  async getDoc(@ZodParam(idSchema, "id") id: IdDto): Promise<HttpRedirectResponse> {
     const docUrl = await this.projectService.getDoc(id);
     return {
       url: docUrl,
@@ -84,7 +84,7 @@ export class ProjectController {
 
   @Get(":id/live")
   @Redirect()
-  async getLive(@ZodParam(idSchema) id: IdDto): Promise<HttpRedirectResponse> {
+  async getLive(@ZodParam(idSchema, "id") id: IdDto): Promise<HttpRedirectResponse> {
     const liveUrl = await this.projectService.getLive(id);
     return {
       url: liveUrl,
@@ -94,7 +94,7 @@ export class ProjectController {
 
   @Get(":id/code")
   @Redirect()
-  async getCode(@ZodParam(idSchema) id: IdDto): Promise<HttpRedirectResponse> {
+  async getCode(@ZodParam(idSchema, "id") id: IdDto): Promise<HttpRedirectResponse> {
     const codeUrl = await this.projectService.getCode(id);
     return {
       url: codeUrl,

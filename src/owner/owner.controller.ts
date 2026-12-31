@@ -22,19 +22,19 @@ export class OwnerController {
   }
 
   @Get(":id")
-  getOne(@ZodParam(idSchema) id: IdDto) {
+  getOne(@ZodParam(idSchema, "id") id: IdDto) {
     return this.ownerService.getOne(id);
   }
 
   @Patch(":id")
   @UseGuards(AuthGuard)
-  update(@ZodParam(idSchema) id: IdDto, @ZodBody(updateOwnerSchema) body: UpdateOwnerDto) {
+  update(@ZodParam(idSchema, "id") id: IdDto, @ZodBody(updateOwnerSchema) body: UpdateOwnerDto) {
     return this.ownerService.update(id, body);
   }
 
   @Delete(":id")
   @UseGuards(AuthGuard)
-  delete(@ZodParam(idSchema) id: IdDto) {
+  delete(@ZodParam(idSchema, "id") id: IdDto) {
     return this.ownerService.delete(id);
   }
 }
